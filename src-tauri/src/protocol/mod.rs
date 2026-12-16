@@ -645,21 +645,37 @@ mod vin_tests {
         assert!(clean_vin(b"").is_err());
     }
 
-    /// Call-site guard: every VIN read in the command layer must go through
-    /// protocol::read_vin — no raw `22 F1 90` DID reads outside protocol/
-    /// (CLAUDE.md VIN invariant, issue #89). Static source scan, mirroring
-    /// tests/async_commands.rs.
+    /// The shipping controller and its IPC modules must route VIN reads
+    /// through the shared decoder. The simulator implements synthetic replies.
     #[test]
     fn command_layer_has_no_raw_vin_did_reads() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let commands = std::fs::read_to_string(dir.join("src/commands.rs")).unwrap();
+        let x5 = dir.join("src/x5");
+        for entry in std::fs::read_dir(&x5).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("rs")
+                || path.file_name().and_then(|name| name.to_str()) == Some("fixture.rs")
+            {
+                continue;
+            }
+            let code: String = std::fs::read_to_string(&path)
+                .unwrap()
+                .chars()
+                .filter(|ch| !ch.is_whitespace())
+                .collect::<String>()
+                .to_ascii_lowercase();
+            for raw in ["0xf190", "0x22,0xf1,0x90", "0x1a,0x90"] {
+                assert!(
+                    !code.contains(raw),
+                    "{} must route VIN reads through protocol::read_vin",
+                    path.display()
+                );
+            }
+        }
+        let controller = std::fs::read_to_string(x5.join("core.rs")).unwrap();
         assert!(
-            !commands.contains("0xF190"),
-            "commands.rs must route VIN reads through protocol::read_vin, not raw 0xF190 DID reads"
-        );
-        assert!(
-            commands.contains("protocol::read_vin"),
-            "commands.rs must call protocol::read_vin"
+            controller.contains("protocol::read_vin"),
+            "the shipping controller must call protocol::read_vin"
         );
     }
 
