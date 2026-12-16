@@ -1,0 +1,26 @@
+[package]
+name = "bmw-x5-diagnostic-center"
+version = "2.2.0"
+description = "BMW X5 E70 diagnostics and guarded CIC language service, derived from BeeEmUu"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/ohgeeceee/beemuu"
+
+[lib]
+name = "beeemuu_lib"
+# This Windows desktop executable links the Rust library directly; no mobile
+# or foreign-language static/DLL library outputs are shipped.
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# Native, user-selected report import/export dialogs only.
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serialport = "4"
+sha2 = "0.10.9"
+chrono = { version = "0.4", default-features = false, features = ["std"] }

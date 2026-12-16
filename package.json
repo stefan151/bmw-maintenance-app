@@ -1,0 +1,17 @@
+{
+  "name": "bmw-x5-diagnostic-center",
+  "version": "2.2.0",
+  "description": "Offline BMW X5 E70 diagnostics and guarded factory comfort coding",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test:x5": "node --test \"x5-tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.1",
+    "jsdom": "^30.1.2"
+  }
+}

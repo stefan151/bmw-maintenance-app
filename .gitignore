@@ -1,0 +1,94 @@
+# Node
+node_modules/
+build/
+.tools/
+delivery/
+src-tauri/target*/
+npm-debug.log*
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+src-tauri/x5-runtime/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Logs / local data
+*.log
+
+# Backend runtime data (sqlite db + WAL/SHM)
+backend/data/*.db
+backend/data/*.db-*
+
+# v0.13.0: Generated at release-tag-build time by .github/workflows/release.yml
+# and rsynced to the VPS. Not committed.
+frontend/_release_info.json
+
+# Generated GitHub Pages artifact.
+_site/
+
+# Hermes agent artifacts (plans, scratch)
+.hermes/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local Playwright browsers + rootless Chromium lib prefix (sandbox only)
+.pw-browsers/
+.chromeprefix/
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+
+# Vehicle files, local diagnostic stores and backup/export artifacts
+.codex-attachments/
+records/
+sessions/
+recordings/
+factory-data/
+vehicle-data/
+vehicle-exports/
+vehicle-evidence/
+BMWDiagnostic-Transfer/
+BMWDiagnosticBuild/
+BMWDiagnosticResearch/
+BMWDiagnosticReleases/
+BMW-E70-personal-*
+BMW-X5-*.json
+BMW-X5-*.csv
+BMW-X5-*.txt
+x5report.json
+jsonreportnew.json
+*.prg
+*.grp
+*.trc
+*.pcap
+*.pcapng
+*.bundle
+sample-recordings.csv
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
