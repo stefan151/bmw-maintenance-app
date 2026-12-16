@@ -265,7 +265,9 @@ export function createMaintenanceView(api,notify){
    section.append(detail);parent.append(section);
   }
   const dpf=result.dpf;
-  const d=card('DPF regeneration history','The event list covers observed periods. Missing cycles and interrupted recordings are tracked separately.');
+  const d=card('DPF regeneration history',
+   demo||workspace.profile.provenance==='simulator'?'Simulator data. Counts and charts use synthetic readings.':
+    'The event list covers observed periods. Missing cycles and interrupted recordings are tracked separately.');
   row(d,'Last confirmed completion',stamp(dpf.last));row(d,'Median and average interval',`${fmt(dpf.medianKm,'km')} / ${fmt(dpf.averageKm,'km')}`);
   row(d,'Median engine operating hours',fmt(dpf.medianHours,'h'));
   row(d,'Completed / suspected interrupted / incomplete',`${dpf.completed} / ${dpf.suspected} / ${dpf.incomplete}`);
@@ -339,7 +341,9 @@ export function createMaintenanceView(api,notify){
   const upcoming=planned.filter(r=>r.state==='upcoming');
   row(top,'Due or overdue',due.length?due.map(r=>r.label).join(' · '):'No due items established');
   row(top,'Upcoming',upcoming.length?upcoming.map(r=>r.label).join(' · '):'No upcoming items established');
-  row(top,'Evidence',evidenceNote||'Saved recordings have not been reviewed in this workspace view.');
+  const checked=workspace.reports.filter(r=>r.analysis_version===1).length;
+  row(top,'Evidence',evidenceNote||(checked?`${checked} reports have stored summaries. Reanalyse to refresh the charts.`:
+   'Saved recordings have not been reviewed in this workspace view.'));
   if(workspace.profile.provenance==='simulator')top.append(el('p','Simulator profile. Data shown here is separate from vehicle history.','warning-strip'));
   top.append(button('Save JSON backup',()=>act(()=>store({action:'export_json',profile:currentProfile}))),
    button('Export services CSV',()=>act(()=>store({action:'export_csv',profile:currentProfile}))));

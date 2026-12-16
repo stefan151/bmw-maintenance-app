@@ -69,6 +69,8 @@ class MaintenanceStoreTest(unittest.TestCase):
         report = {"id": "1-1", "vin": vin, "mode": "vehicle", "started_at_ms": 123}
         self.call("attach", profile=vehicle, report=report)
         self.call("attach", profile=vehicle, report=report)
+        with self.assertRaisesRegex(ValueError, "start time"):
+            self.call("attach", profile=vehicle, report={**report,"id":"9-9"})
         with self.assertRaises((ValueError, sqlite3.Error)):
             self.call("attach", profile=other, report=report)
         with self.assertRaises(ValueError):
@@ -77,7 +79,7 @@ class MaintenanceStoreTest(unittest.TestCase):
             self.call("attach", profile=vehicle, report={**report,"id":"2-2","vin":"AAATEST0000000002"})
         with self.assertRaises(ValueError):
             self.call("attach", profile=vehicle, report={**report,"id":"2-2","vin":None})
-        self.call("attach", profile=vehicle, report={**report,"id":"2-2","vin":None}, manual=True)
+        self.call("attach", profile=vehicle, report={**report,"id":"2-2","vin":None,"started_at_ms":124}, manual=True)
         self.assertEqual(len(self.call("workspace",profile=vehicle)["reports"]), 2)
         self.assertEqual(self.call("workspace",profile=other)["reports"], [])
 

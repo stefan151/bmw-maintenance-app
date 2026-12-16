@@ -185,6 +185,11 @@ def attach(db, row, request):
             attribution = "vin"
     existing = db.execute("SELECT profile_id FROM maintenance_reports WHERE session_id=?", (identifier,)).fetchone()
     require(existing is None or existing[0] == row["id"], "Report already belongs to another profile")
+    duplicate = db.execute(
+        "SELECT 1 FROM maintenance_reports WHERE profile_id=? AND started_at_ms=? AND session_id<>?",
+        (row["id"], started, identifier),
+    ).fetchone()
+    require(duplicate is None, "This profile already has a recording with that start time")
     db.execute("INSERT INTO maintenance_reports VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
                (identifier, row["id"], started, attribution))
 
@@ -201,7 +206,11 @@ def workspace(db, row, include_reports=True):
               "services": [{**{k:v for k,v in r.items() if k!="details"}, **json.loads(r["details"])} for r in services],
               "odometer": odometer, "rules": {r["component"]: json.loads(r["details"]) for r in rules}}
     if include_reports:
-        result["reports"] = rows("SELECT session_id, started_at_ms, attribution FROM maintenance_reports WHERE profile_id=? ORDER BY started_at_ms DESC LIMIT 100")
+        result["reports"] = rows(
+            "SELECT r.session_id, r.started_at_ms, r.attribution, e.algorithm AS analysis_version "
+            "FROM maintenance_reports AS r LEFT JOIN maintenance_evidence AS e USING(session_id) "
+            "WHERE r.profile_id=? ORDER BY r.started_at_ms DESC LIMIT 100"
+        )
     return result
 
 
