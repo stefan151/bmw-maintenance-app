@@ -150,7 +150,7 @@ dependencies = [
 
 [[package]]
 name = "bmw-x5-diagnostic-center"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "chrono",
  "serde",

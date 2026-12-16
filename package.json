@@ -1,6 +1,6 @@
 {
   "name": "bmw-x5-diagnostic-center",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Offline BMW X5 E70 diagnostics and guarded factory comfort coding",
   "license": "GPL-3.0-or-later",
   "private": true,

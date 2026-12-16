@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {evidenceReading} from './evidence-quality.mjs';
+
 // Describes recorded evidence. It never authorizes/request regeneration.
 const definitions=[
  ['dpf_soot','Calculated soot mass','g'],['dpf_pressure','Differential pressure','kPa'],
@@ -7,16 +9,12 @@ const definitions=[
  ['dpf_blocked','Regeneration blocked',''],['dpf_distance','Since successful regeneration','km'],
  ['dpf_elapsed','Engine operation since successful regeneration','h']
 ];
-export function dpfAssessment(s,{now=Date.now(),historical=false}={}){
+export function dpfAssessment(s,{now=Date.now(),historical=false,connected=true}={}){
  const readings=s?.samples?.at(-1)?.readings||[];
  const anchor=historical?s?.samples?.at(-1)?.timestamp_ms:now;
  const facts=definitions.map(([id,label,unit])=>{
-  const candidates=readings.filter(r=>r.id===id),r=candidates.length===1?candidates[0]:null;
-  const valid=Number.isFinite(r?.value)&&r.unit===unit&&Number.isFinite(r.timestamp_ms)
-   &&Number.isFinite(anchor)&&anchor-r.timestamp_ms<=30000&&r.timestamp_ms<=anchor+5000
-   &&(!['dpf_regen','dpf_requested','dpf_blocked'].includes(id)||[0,1].includes(r.value));
-  return {id,label,unit,value:valid?r.value:null,timestamp_ms:r?.timestamp_ms,
-   reason:valid?'Recorded measurement':r?.value===null?'Unavailable':candidates.length>1?'Ambiguous duplicate channel':'Missing, invalid or older than 30 seconds'};
+  const item=evidenceReading(readings,id,anchor,30000,5000);
+  return {id,label,unit,...item,reason:item.quality==='recorded'?'Recorded measurement':item.quality};
  });
  const get=id=>facts.find(f=>f.id===id)?.value;
  const dde=s?.modules?.find(m=>m.address===0x12&&m.detected);
@@ -26,11 +24,15 @@ export function dpfAssessment(s,{now=Date.now(),historical=false}={}){
   missing:facts.filter(f=>f.value===null).map(f=>f.label),regeneration_authorized:false};
  if(s?.mode==='simulator')return {...result,state:'simulation',title:'Simulator · DPF training data',tone:'blue',message:'All displayed measurements are synthetic. These values cannot establish the condition of your car or justify regeneration.'};
  if(historical)return {...result,state:'historical',title:'Recorded DPF evidence · not current conditions',tone:'blue',message:'These are the values recorded in this session. Reconnect and obtain a fresh scan/read before making a service decision.'};
+ if(!connected)return {...result,state:'disconnected',title:'Vehicle connection ended',message:'These are readings from the last connection. Reconnect for current DPF evidence.'};
  if(!facts.some(f=>f.id.startsWith('dpf')&&f.value!==null)){
+  if(facts.some(f=>f.quality==='implausible'))return {...result,state:'invalid',title:'DPF measurements outside supported encoding'};
+  if(facts.filter(f=>f.id.startsWith('dpf')).every(f=>f.quality==='unsupported'))return {...result,state:'unsupported',title:'DPF measurements unsupported'};
   if(readings.some(r=>r.id?.startsWith('dpf')&&Number.isFinite(r.value)&&Number.isFinite(r.timestamp_ms)&&now-r.timestamp_ms>30000))
    return {...result,state:'stale',title:'DPF readings are more than 30 seconds old',message:'The recorded numbers are retained in the charts and reports. Obtain a fresh measurement sweep before assessing the current controller state.'};
   return result;
  }
+ if(get('dpf_blocked')===1&&get('dpf_regen')===1)return {...result,state:'blocked',quality:'contradictory',title:'Conflicting DDE regeneration flags',message:'The same acquisition reports active and blocked. Repeat the read and review DDE faults before interpreting the state.'};
  if(get('dpf_blocked')===1)return {...result,state:'blocked',title:'DDE reports regeneration blocked',message:'Retain the raw report and inspect engine faults and sensor plausibility before requesting a service. Do not bypass the block. A blocked flag alone does not identify the cause.'};
  if(get('dpf_regen')===1)return {...result,state:'active',title:'DDE reports regeneration active',tone:'blue',message:'Observe the temperature, soot trend and completion evidence. Another service request is not needed to start a regeneration already reported active.'};
  if(get('coolant')!==null&&get('coolant')<75)return {...result,state:'warming_up',title:'Engine is below the BMW guidance temperature',message:'Related BMW diesel service guidance uses coolant above 75 °C as one prerequisite. Warm-up alone does not establish that regeneration is needed or permissible.'};

@@ -1,5 +1,7 @@
 # BMW X5 Diagnostic Center
 
+Open **Preventive Maintenance** to create a local profile, enter known service work and review associated diagnostic recordings. See [the maintenance guide](X5-PREVENTIVE-MAINTENANCE.md) for setup and backup options.
+
 Live engine data now offers engine actual/target comparisons and a cold
 drivetrain recording profile with gearbox speeds, oil temperature and
 converter state. Symptom markers and learned clutch corrections help retain

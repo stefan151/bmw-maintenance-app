@@ -1,0 +1,51 @@
+name: Windows maintenance preview
+
+on:
+  push:
+    branches:
+      - feature/intelligent-preventive-maintenance
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Update the Rust MSVC toolchain
+        run: rustup update stable --no-self-update
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Test and build the Windows installer
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'x5-build'
+          .\scripts\build-x5.ps1 -TargetDir $target
+      - name: Check the Windows PE installer and record its checksum
+        shell: pwsh
+        run: |
+          $installerDir = Join-Path $env:RUNNER_TEMP 'x5-build\x86_64-pc-windows-msvc\release\bundle\nsis'
+          $installer = @(Get-ChildItem -LiteralPath $installerDir -Filter '*_x64-setup.exe' -File)
+          if ($installer.Count -ne 1) { throw 'Expected one x64 installer' }
+          $hash = (Get-FileHash -LiteralPath $installer[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($installer[0].Name)" | Set-Content -LiteralPath (Join-Path $installerDir 'SHA256SUMS.txt')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bmw-x5-windows-x64-preview
+          path: ${{ runner.temp }}/x5-build/x86_64-pc-windows-msvc/release/bundle/nsis/*
+          if-no-files-found: error
+          retention-days: 14

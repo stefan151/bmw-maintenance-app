@@ -11,3 +11,9 @@
 :root[data-theme="amber"]{--accent:#edb45e;--accent-text:#15100a;--dashboard-bg:#282018;--card:#211d1a;--line:#44392e;background:#15110e}:root[data-theme="amber"] .card{background:var(--card)}:root[data-theme="amber"] .sidebar,:root[data-theme="amber"] header{background:#1c1712}:root[data-theme="amber"] .speed-hero{background:radial-gradient(ellipse at top,#5b4025,transparent 75%),var(--dashboard-bg);border-color:#89633b}:root[data-theme="amber"] .nav.active{background:#3c2e1d;color:#f3cd94;border-color:#735735}:root[data-theme="amber"] .button.primary{background:#c08a3c;color:var(--accent-text);border-color:var(--accent)}
 @media(max-width:1200px){.dpf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-layout{grid-template-columns:minmax(180px,.9fr) 1.5fr}.speed-number{font-size:68px}.pin-options{grid-template-columns:1fr}}
 @media(max-height:820px){.sidebar{padding-top:20px;padding-bottom:18px}.brand{padding-bottom:22px}.nav{padding-top:10px;padding-bottom:10px}.nav.active{padding-top:9px;padding-bottom:9px}.sidebar-bottom{padding-top:14px}.vehicle-mini{padding:12px}.privacy{padding-top:15px}.version{padding-top:13px}}
+
+.maintenance-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;align-items:end;margin:12px 0}
+.maintenance-field{display:grid;gap:5px;font-size:13px}
+.maintenance-field:has(input[type="checkbox"]){display:flex;align-items:center;gap:9px}
+.maintenance-chart{width:100%;max-height:240px;margin:8px 0}
+button[aria-pressed="true"]{outline:1px solid currentColor}

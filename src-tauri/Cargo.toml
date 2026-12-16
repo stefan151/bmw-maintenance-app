@@ -1,6 +1,6 @@
 [package]
 name = "bmw-x5-diagnostic-center"
-version = "2.2.0"
+version = "2.3.0"
 description = "BMW X5 E70 diagnostics and guarded CIC language service, derived from BeeEmUu"
 edition = "2021"
 license = "GPL-3.0-or-later"
