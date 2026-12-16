@@ -14,6 +14,7 @@ pub mod identity;
 pub mod inspection;
 pub mod upgrades;
 pub mod language;
+pub mod maintenance;
 pub mod model;
 pub mod persistence;
 mod recordings;

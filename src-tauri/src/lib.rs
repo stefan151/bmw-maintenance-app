@@ -57,6 +57,7 @@ pub fn run() {
             x5::x5_load,
             x5::x5_import,
             x5::x5_export,
+            x5::maintenance::x5_maintenance,
         ])
         .run(tauri::generate_context!())
         .expect("Unable to start BMW X5 Diagnostic Center");

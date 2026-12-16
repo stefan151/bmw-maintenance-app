@@ -19,6 +19,8 @@ node --test 'x5-tests/*.test.mjs'
 if ($LASTEXITCODE -ne 0) { throw 'X5 JavaScript tests failed.' }
 python -m unittest discover -s scripts -p 'test_inspect_*.py'
 if ($LASTEXITCODE -ne 0) { throw 'Static CIC reader tests failed.' }
+python -m unittest discover -s scripts -p 'test_maintenance_*.py'
+if ($LASTEXITCODE -ne 0) { throw 'Maintenance persistence tests failed.' }
 cargo test --manifest-path src-tauri/Cargo.toml --lib --locked
 if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed.' }
 $checksDir = Join-Path $TargetDir 'checks'

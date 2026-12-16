@@ -38,6 +38,8 @@ foreach ($script in @('bmw_coding_library.py','inspect-bmw-definitions.py','libr
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $script) -Destination $pythonStage -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'factory_jobs.cjs') -Destination $nodeStage -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'maintenance_store.py') -Destination $pythonStage -Force
+Copy-Item -LiteralPath (Join-Path $repo 'database\maintenance-schema.sql') -Destination $pythonStage -Force
 Copy-Item -LiteralPath (Join-Path $repo 'vendor\bmweb\app\renderer\core\bestvm') -Destination $nodeStage -Recurse -Force
 $compilerStage = Join-Path $pythonStage 'bmweb'
 New-Item -ItemType Directory -Path $compilerStage -Force | Out-Null

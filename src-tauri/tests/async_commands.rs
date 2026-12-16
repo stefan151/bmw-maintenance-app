@@ -54,4 +54,7 @@ fn shipping_x5_commands_keep_transport_and_filesystem_work_async() {
         ["x5_cancel"],
         "only the nonblocking cancellation flag/try_lock may stay synchronous"
     );
+    let maintenance = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/x5/maintenance.rs");
+    let source = std::fs::read_to_string(maintenance).unwrap();
+    assert_eq!(parse_commands(&source), [("x5_maintenance".into(), true)]);
 }

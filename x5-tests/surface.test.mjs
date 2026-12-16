@@ -3,7 +3,7 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('product bundles only the local dedicated UI with a restrictive network policy',()=>{const config=JSON.parse(read('src-tauri/tauri.conf.json'));assert.equal(config.build.frontendDist,'../x5-ui');assert.ok(!config.app.security.csp.includes('https:'));assert.equal(config.bundle.windows.webviewInstallMode.type,'offlineInstaller');const html=read('x5-ui/index.html');assert.ok(!/https?:\/\/|on(click|error|load)=/i.test(html));});
 test('shipping IPC exposes only named guarded workflows and omits arbitrary commands',()=>{
  const lib=read('src-tauri/src/lib.rs');
- const names=[...lib.matchAll(/x5::(x5_\w+)/g)].map(m=>m[1]);
+ const names=[...lib.matchAll(/x5::(?:maintenance::)?(x5_\w+)/g)].map(m=>m[1]);
  assert.deepEqual(names.sort(),[
   'x5_ports','x5_connect','x5_disconnect','x5_cancel','x5_scan','x5_baseline',
   'x5_factory_library','x5_import_diagnostic_definitions','x5_read_module_diagnostics',
@@ -12,7 +12,7 @@ test('shipping IPC exposes only named guarded workflows and omits arbitrary comm
   'x5_prepare_language','x5_language_backups','x5_check_language','x5_export_language_backup',
   'x5_import_language_backup','x5_apply_language','x5_vtg_status','x5_prepare_vtg_oil','x5_apply_vtg_oil',
   'x5_prepare_coding','x5_apply_coding','x5_coding_backups','x5_export_coding_backup','x5_import_coding_backup',
-  'x5_sample','x5_transmission_adaptations','x5_mark_symptom','x5_snapshot','x5_save','x5_history','x5_load','x5_import','x5_export',
+  'x5_sample','x5_transmission_adaptations','x5_mark_symptom','x5_snapshot','x5_save','x5_history','x5_load','x5_import','x5_export','x5_maintenance',
  ].sort());
  assert.ok(!lib.includes('pub mod commands'));
  const protocol=read('src-tauri/src/protocol/mod.rs');
