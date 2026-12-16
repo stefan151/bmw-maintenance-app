@@ -1,51 +1,82 @@
-name: Windows maintenance preview
+name: Publish verified v2.3.0 Windows preview
 
 on:
-  push:
-    branches:
-      - feature/intelligent-preventive-maintenance
   workflow_dispatch:
 
 permissions:
-  contents: read
+  actions: read
+  contents: write
 
 jobs:
-  windows:
-    runs-on: windows-2022
-    timeout-minutes: 45
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
     env:
-      CARGO_BUILD_JOBS: "2"
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: stefan151/bmw-maintenance-app
+      BUILD_RUN: "49836352724"
+      BUILD_SHA: f39ddd20b185b5868e8c065d67325ce816f2ca04
+      MAIN_SHA: 9dd82fd2c3f7202176710d2fbcb7731845a029b6
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Update the Rust MSVC toolchain
-        run: rustup update stable --no-self-update
-      - name: Install frontend dependencies
-        run: npm ci
-      - name: Test and build the Windows installer
-        shell: pwsh
+      - name: Check the originating build and prepare release files
+        shell: bash
         run: |
-          $target = Join-Path $env:RUNNER_TEMP 'x5-build'
-          .\scripts\build-x5.ps1 -TargetDir $target
-      - name: Check the Windows PE installer and record its checksum
-        shell: pwsh
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "$GH_REPO"
+          run="$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN")"
+          test "$(jq -r .head_sha <<< "$run")" = "$BUILD_SHA"
+          test "$(jq -r .conclusion <<< "$run")" = success
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$MAIN_SHA"
+          gh run download "$BUILD_RUN" --name bmw-x5-windows-x64-preview --dir original
+          mkdir release-assets
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, re, shutil
+          matches = [p for p in Path('original').rglob('*_2.3.0_x64-setup.exe') if p.is_file()]
+          checksums = list(Path('original').rglob('SHA256SUMS.txt'))
+          assert len(matches) == len(checksums) == 1
+          installer = matches[0]
+          expected = checksums[0].read_text(encoding='utf-8-sig').strip().split(maxsplit=1)[0]
+          assert re.fullmatch('[a-fA-F0-9]{64}', expected)
+          with installer.open('rb') as file:
+              assert file.read(2) == b'MZ'
+              file.seek(0)
+              assert hashlib.file_digest(file, 'sha256').hexdigest() == expected.lower()
+          assert 50_000_000 < installer.stat().st_size < 500_000_000
+          root = Path('release-assets')
+          target = root / 'BMW-X5-Diagnostic-Center-2.3.0-x64-setup.exe'
+          shutil.copyfile(installer, target)
+          (root / 'SHA256SUMS.txt').write_text(f'{expected.lower()}  {target.name}\n')
+          PY
+      - name: Attach the installer to a draft and publish after verification
+        shell: bash
         run: |
-          $installerDir = Join-Path $env:RUNNER_TEMP 'x5-build\x86_64-pc-windows-msvc\release\bundle\nsis'
-          $installer = @(Get-ChildItem -LiteralPath $installerDir -Filter '*_x64-setup.exe' -File)
-          if ($installer.Count -ne 1) { throw 'Expected one x64 installer' }
-          $hash = (Get-FileHash -LiteralPath $installer[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $($installer[0].Name)" | Set-Content -LiteralPath (Join-Path $installerDir 'SHA256SUMS.txt')
-      - uses: actions/upload-artifact@v4
-        with:
-          name: bmw-x5-windows-x64-preview
-          path: ${{ runner.temp }}/x5-build/x86_64-pc-windows-msvc/release/bundle/nsis/*
-          if-no-files-found: error
-          retention-days: 14
+          set -euo pipefail
+          cat > release-notes.md <<'EOF'
+          Windows x64 preview of BMW X5 Diagnostic Center v2.3.0.
+
+          Adds a local service schedule, vehicle profiles and preventive analysis of saved DPF, warm-up, battery and drivetrain data. This installer comes from the Windows build that passed 259 automated checks before the feature was merged into main. Real-vehicle validation remains pending.
+
+          Download the EXE under Assets. SHA256SUMS.txt contains the installer checksum.
+          EOF
+          tag=v2.3.0
+          gh release create "$tag" release-assets/* --target "$MAIN_SHA" --draft --prerelease --title "BMW X5 Diagnostic Center v2.3.0 preview" --notes-file release-notes.md
+          url="$(gh release view "$tag" --json apiUrl --jq .apiUrl)"
+          gh api "$url" > draft.json
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          release = json.loads(Path('draft.json').read_text())
+          assert release['draft']
+          assets = {a['name']: a for a in release['assets']}
+          files = list(Path('release-assets').iterdir())
+          assert set(assets) == {p.name for p in files}
+          for p in files:
+              with p.open('rb') as f:
+                  digest = hashlib.file_digest(f, 'sha256').hexdigest()
+              assert assets[p.name]['size'] == p.stat().st_size
+              assert assets[p.name]['state'] == 'uploaded'
+              assert assets[p.name]['digest'] == 'sha256:' + digest
+          PY
+          gh release edit "$tag" --draft=false
+          gh release view "$tag" --json url --jq .url
