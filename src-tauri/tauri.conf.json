@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "BMW X5 Diagnostic Center",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "identifier": "local.x5.diagnostic-center",
   "build": {
     "frontendDist": "../x5-ui"
@@ -36,6 +36,10 @@
       "x5-runtime/": "x5-runtime/",
       "../docs/X5-WORKBENCH.md": "WORKBENCH.md",
       "../docs/X5-POWERTRAIN.md": "POWERTRAIN.md",
+      "../docs/X5-PREVENTIVE-MAINTENANCE.md": "PREVENTIVE-MAINTENANCE.md",
+      "../docs/X5-MAINTENANCE-RULES.md": "MAINTENANCE-RULES.md",
+      "../docs/X5-DIAGNOSTIC-EVIDENCE.md": "DIAGNOSTIC-EVIDENCE.md",
+      "../docs/X5-REAL-CAR-VALIDATION.md": "REAL-CAR-VALIDATION.md",
       "../LICENSE": "LICENSE",
       "../NOTICE-X5.md": "NOTICE-X5.md",
       "../docs/X5-USER-GUIDE.md": "USER-GUIDE.md",

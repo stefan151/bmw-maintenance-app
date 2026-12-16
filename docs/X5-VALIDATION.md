@@ -1,5 +1,19 @@
 # BMW X5 Diagnostic Center validation
 
+## Preventive Maintenance preview
+
+Before changes, all 26 JavaScript and 19 Python tests passed. After changes,
+37 JavaScript and 27 Python tests passed. The new dashboard test drives normal
+UI controls against the SQLite helper. New checks cover calendar arithmetic,
+migration rollback, archive preservation, backup/restore, profile separation,
+controller counter transitions, missed samples, warm-up and matched values.
+Local factory files were inspected offline and matched the documented hashes.
+No newly discovered ECU requests were introduced and no vehicle was connected.
+
+The Windows build runs on the feature branch's hosted runner. The local
+machine lacks the required MSVC toolchain. See the workflow result for
+native Rust tests, packaging and any available installer artifact.
+
 ## Desktop verification
 
 The release checks passed 194 Rust tests, 26 interface tests, 19 static

@@ -6,6 +6,7 @@ This is an offline Windows app for diagnosing and maintaining a BMW X5 E70. Plug
 
 - Scan modules, read fault codes, and compare saved diagnostic reports.
 - Record live engine, gearbox, and diesel particulate filter data on supported controllers. Add a timestamped marker when a symptom occurs so you can find it in the recording later.
+- Keep a local maintenance schedule, log completed work, and compare saved DPF, warm-up and powertrain evidence. Start with the [Preventive Maintenance guide](docs/X5-PREVENTIVE-MAINTENANCE.md).
 - Review supported coding and service actions, such as selected iDrive and cluster settings, transfer case oil service, and battery registration.
 
 The [user guide](docs/X5-USER-GUIDE.md) walks through the app. Check the [capability guide](docs/X5-SERVICE-CAPABILITIES.md) for compatible modules and the steps to follow before making a change.

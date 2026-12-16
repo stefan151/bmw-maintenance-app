@@ -79,3 +79,6 @@ simulator validation used synthetic replies. Vehicle validation is pending.
 Original German backups and local diagnostic records are retained during
 updates and removal of obsolete application packages. They are coding/data
 records, not previous app executables or firmware-recovery images.
+## Preventive Maintenance scope
+
+The maintenance dashboard reads existing reports and recordings and applies local scheduling and evidence rules. See [diagnostic evidence](X5-DIAGNOSTIC-EVIDENCE.md) for reused channels and unavailable measurements.
